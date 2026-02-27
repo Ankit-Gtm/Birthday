@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday MJ ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<canvas id="treeCanvas" width="1100" height="680" style="display:none;"></canvas>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background: linear-gradient(to bottom, #e58f8f, #f4b6b6);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    padding: 20px;
+    transition: opacity 1s ease;
+}
+
+.fade-out {
+    opacity: 0;
+}
+
+h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.8rem;
+    color: white;
+    margin-top: 40px;
+}
+
+.message {
+    font-size: 1.2rem;
+    color: white;
+    max-width: 500px;
+    margin: 20px auto;
+    line-height: 1.6;
+}
+
+.photo {
+    width: 80%;
+    max-width: 300px;
+    border-radius: 20px;
+    margin: 20px auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.photo-container,
+.button-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px 25px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 25px;
+    background: white;
+    color: #ff4d6d;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Ball style */
+.ball {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    padding: 0;
+    background: white;
+    color: #ff4d6d;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: drop 1s forwards;
+}
+
+@keyframes drop {
+    0% { top: 50%; }
+    100% { top: 75%; }
+}
+
+/* Ground line */
+.ground {
+    position: absolute;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 4px;
+    background: #8b5a2b;
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+/* Tree trunk */
+.tree {
+    position: absolute;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 0;
+    background: #5c3b1e;
+    transition: height 2s ease;
+}
+
+/* Hearts as leaves */
+.leaf {
+    position: absolute;
+    font-size: 24px;
+    opacity: 0;
+    animation: pop 0.5s forwards;
+}
+
+@keyframes pop {
+    to { opacity: 1; transform: scale(1.2); }
+}
+
+/* Floating hearts */
+.heart {
+    position: fixed;
+    top: -10px;
+    font-size: 20px;
+    animation: fall linear infinite;
+}
+
+.branch {
+    position: absolute;
+    width: 80px;
+    height: 6px;
+    background: #5c3b1e;
+    bottom: 45%;
+    left: 50%;
+    transform-origin: left center;
+}
+
+@keyframes fall {
+    to { transform: translateY(100vh); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="mainContent">
+    <h1>Happy Birthday Sidraaaaaaaa!!!</h1>
+
+    <p class="message">
+        I believe I don’t say it enough, but I really care about you and what we have.
+        I’m so glad we’ve grown this close. Hope today feels as special as you are to me.
+    </p>
+
+    <div class="photo-container">
+        <img src="aa.jpg" class="photo">
+    </div>
+
+    <div class="button-container">
+        <button id="magicButton" onclick="startMagic()">🎁</button>
+    </div>
+</div>
+
+<div class="ground" id="ground"></div>
+<div class="tree" id="tree"></div>
+
+<audio id="birthdaySong" src="mus.mp3"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script src="./file/jquery.min.js"></script>
+<script src="./file/jscex.min.js"></script>
+<script src="./file/jscex-parser.js"></script>
+<script src="./file/jscex-jit.js"></script>
+<script src="./file/jscex-builderbase.min.js"></script>
+<script src="./file/jscex-async.min.js"></script>
+<script src="./file/jscex-async-powerpack.min.js"></script>
+<script src="./file/functions.js"></script>
+<script src="./file/love.js"></script>
+
+<script>
+function startMagic() {
+
+    const content = document.getElementById("mainContent");
+    const song = document.getElementById("birthdaySong");
+
+    // Fade out your existing content
+    content.classList.add("fade-out");
+
+    // Play music
+    song.volume = 0;
+    song.play();
+    let fade = setInterval(() => {
+        if (song.volume < 0.9) {
+            song.volume += 0.05;
+        } else {
+            clearInterval(fade);
+        }
+    }, 200);
+
+    // Confetti
+    confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+
+    // Show canvas after fade
+    setTimeout(() => {
+        content.style.display = "none"; // 👈 removes from layout completely
+        document.getElementById("treeCanvas").style.display = "block";
+        runTree();
+    }, 1000);
+}
+
+function runTree() {
+
+    var canvas = $('#treeCanvas');
+
+    var width = canvas.width();
+    var height = canvas.height();        
+    canvas.attr("width", width);
+    canvas.attr("height", height);
+
+    var opts = {
+        seed: {
+            x: width / 2 - 20,
+            color: "rgb(190, 26, 37)",
+            scale: 2
+        },
+        branch: [
+            [535, 680, 570, 250, 500, 200, 30, 100, [
+                [540, 500, 455, 417, 340, 400, 13, 100, [
+                    [450, 435, 434, 430, 394, 395, 2, 40]
+                ]],
+                [550, 445, 600, 356, 680, 345, 12, 100, [
+                    [578, 400, 648, 409, 661, 426, 3, 80]
+                ]],
+                [539, 281, 537, 248, 534, 217, 3, 40],
+                [546, 397, 413, 247, 328, 244, 9, 80, [
+                    [427, 286, 383, 253, 371, 205, 2, 40],
+                    [498, 345, 435, 315, 395, 330, 4, 60]
+                ]],
+                [546, 357, 608, 252, 678, 221, 6, 100, [
+                    [590, 293, 646, 277, 648, 271, 2, 80]
+                ]]
+            ]] 
+        ],
+        bloom: {
+            num: 500,
+            width: width,
+            height: height,
+        },
+        footer: {
+            width: width,
+            height: 5,
+            speed: 10,
+        }
+    }
+
+    var tree = new Tree(canvas[0], width, height, opts);
+
+    var seedAnimate = eval(Jscex.compile("async", function () {
+        tree.seed.draw();
+        while (tree.seed.canScale()) {
+            tree.seed.scale(0.95);
+            $await(Jscex.Async.sleep(10));
+        }
+        while (tree.seed.canMove()) {
+            tree.seed.move(0, 2);
+            tree.footer.draw();
+            $await(Jscex.Async.sleep(10));
+        }
+    }));
+
+    var growAnimate = eval(Jscex.compile("async", function () {
+        do {
+            tree.grow();
+            $await(Jscex.Async.sleep(10));
+        } while (tree.canGrow());
+    }));
+
+    var flowAnimate = eval(Jscex.compile("async", function () {
+        do {
+            tree.flower(2);
+            $await(Jscex.Async.sleep(10));
+        } while (tree.canFlower());
+    }));
+
+    var runAsync = eval(Jscex.compile("async", function () {
+        $await(seedAnimate());
+        $await(growAnimate());
+        $await(flowAnimate());
+    }));
+
+    runAsync().start();
+}
+
+// Floating background hearts
+setInterval(() => {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 2) + "s";
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 5000);
+}, 300);
+</script>
+
+</body>
+</html>
